@@ -4,91 +4,110 @@ YOLOv9 modellerini (M ve E varyantları) fire/smoke detection için reparameteri
 
 ## 📋 İçerik
 
+- **Otomatik Kurulum**: Tek komutla tüm environment ve bağımlılıkları kur
+- **Otomatik Dönüşüm**: PT → ONNX → TensorRT pipeline'ı tek seferde çalıştır
 - **Reparameterization Scripts**: YOLOv9 → GELAN dönüşümü
-- **Model Export**: PT → ONNX → TensorRT
 - **Inference Testing**: Tüm model formatlarını test etme
 - **Architecture Export**: Model mimarilerini JSON'a aktarma
 
-## 🚀 Kurulum
+## 🚀 Hızlı Başlangıç (Tek Komut!)
+
+### 1. Kurulum (Pyenv + Virtual Environment + Bağımlılıklar)
 
 ```bash
-# Gerekli kütüphaneler
-pip install torch torchvision
-pip install onnx onnxruntime onnxscript
-pip install tensorrt
-pip install opencv-python numpy
+chmod +x setup.sh
+./setup.sh
 ```
+
+Bu script:
+- ✅ Pyenv kontrolü yapar
+- ✅ Python 3.12.3 kurar (yoksa)
+- ✅ `trt-env` virtual environment oluşturur
+- ✅ PyTorch, ONNX, TensorRT ve tüm bağımlılıkları kurar
+- ✅ YOLOv9 repository'yi klonlar
+
+### 2. Model Dönüşümü (PT → ONNX → TensorRT)
+
+```bash
+# Virtual environment'ı aktif et
+pyenv activate trt-env
+
+# YOLOv9-M için
+python convert_model.py --weights fire.pt --model m --nc 2
+
+# YOLOv9-E için
+python convert_model.py --weights fire_e.pt --model e --nc 2 --img 640
+
+# FP16 precision için
+python convert_model.py --weights fire.pt --model m --nc 2 --fp16
+```
+
+Bu script **tek seferde**:
+1. ✅ Reparameterization (YOLOv9 → GELAN)
+2. ✅ ONNX Export
+3. ✅ TensorRT Conversion
+
+yaparak tüm model dosyalarını oluşturur!
 
 ## 📁 Proje Yapısı
 
 ```
 model_conversation_trt/
-├── yolov9/                          # YOLOv9 repository
-│   ├── reparameterize_yolov9m_fire.py  # M modeli reparameterization
-│   ├── reparameterize_yolov9e_fire.py  # E modeli reparameterization
-│   ├── models/
-│   │   ├── detect/
-│   │   │   ├── yolov9-m.yaml
-│   │   │   ├── gelan-m.yaml
-│   │   │   ├── yolov9-e.yaml
-│   │   │   └── gelan-e.yaml
-│   └── export.py
-├── test_all_models.py               # Multi-format inference tester
-├── export_model_architectures.py    # Model architecture exporter
-└── test_results/                    # Test sonuçları (görüntü adına göre)
+├── setup.sh                         # 🔧 Otomatik kurulum scripti
+├── convert_model.py                 # 🚀 Otomatik dönüşüm pipeline
+├── reparameterize_yolov9m_fire.py  # M modeli reparameterization
+├── reparameterize_yolov9e_fire.py  # E modeli reparameterization
+├── test_all_models.py              # Multi-format inference tester
+├── export_model_architectures.py   # Model architecture exporter
+├── yolov9/                         # YOLOv9 repository (auto-cloned)
+└── test_results/                   # Test sonuçları (görüntü adına göre)
 ```
 
-## 🔧 Kullanım
+## 🔧 Detaylı Kullanım
 
-### 1. Model Reparameterization
+### convert_model.py Parametreleri
 
-#### YOLOv9-M → GELAN-M
+```bash
+python convert_model.py [OPTIONS]
+
+Zorunlu:
+  --weights PATH    Eğitilmiş YOLOv9 model dosyası (.pt)
+  --model {m,e}     Model tipi: m (YOLOv9-M) veya e (YOLOv9-E)
+
+Opsiyonel:
+  --nc INT          Sınıf sayısı (varsayılan: 2)
+  --img INT         Görüntü boyutu (varsayılan: M için 1280, E için 640)
+  --fp16            TensorRT için FP16 precision (varsayılan: FP32)
+  --skip-reparam    Reparameterization adımını atla
+  --skip-onnx       ONNX export adımını atla
+  --skip-trt        TensorRT conversion adımını atla
+```
+
+### Manuel Dönüşüm (İsteğe Bağlı)
+
+Eğer adımları manuel yapmak istersen:
+
+#### 1. Reparameterization
+```bash
+# YOLOv9-M
+python reparameterize_yolov9m_fire.py --weights fire.pt --output fire_reparam.pt --nc 2
+
+# YOLOv9-E
+python reparameterize_yolov9e_fire.py --weights fire_e.pt --output fire_e_reparam.pt --nc 2
+```
+
+#### 2. ONNX Export
 ```bash
 cd yolov9
-python reparameterize_yolov9m_fire.py \
-    --weights ../fire.pt \
-    --output ../fire_reparam.pt \
-    --nc 2
+python export.py --weights ../fire_reparam.pt --include onnx --img 1280 --simplify
 ```
 
-#### YOLOv9-E → GELAN-E
+#### 3. TensorRT Conversion
 ```bash
-cd yolov9
-python reparameterize_yolov9e_fire.py \
-    --weights ../fire_e.pt \
-    --output ../fire_e_reparam.pt \
-    --nc 2
+trtexec --onnx=fire_reparam.onnx --saveEngine=fire_reparam_fp32.engine --fp32
 ```
 
-**Mapping Farkları:**
-
-| Model | Backbone Offset | Head Offset | DDetect Offset |
-|-------|----------------|-------------|----------------|
-| **M** | +1 (Silence)   | +16         | +16            |
-| **E** | 0 (1:1)        | +7          | +7             |
-
-### 2. ONNX Export
-
-```bash
-cd yolov9
-python export.py \
-    --weights ../fire_reparam.pt \
-    --include onnx \
-    --img 1280 \
-    --simplify
-```
-
-### 3. TensorRT Conversion
-
-```bash
-trtexec \
-    --onnx=fire_reparam.onnx \
-    --saveEngine=fire_reparam_fp32.engine \
-    --fp32 \
-    --verbose
-```
-
-### 4. Multi-Format Testing
+### Multi-Format Testing
 
 ```bash
 # test_all_models.py içinde IMAGE_PATH'i ayarla
@@ -102,7 +121,7 @@ python test_all_models.py
 - Görüntü adına göre ayrı klasörlerde sonuç kaydeder
 - Inference sürelerini karşılaştırır
 
-### 5. Model Architecture Export
+### Model Architecture Export
 
 ```bash
 python export_model_architectures.py
@@ -127,17 +146,17 @@ JSON çıktıları:
 
 ## 🔍 Teknik Detaylar
 
-### Reparameterization Mantığı
+### Reparameterization Mapping
 
-**YOLOv9-M:**
-- `gelan-m` Silence katmanı yok → backbone offset +1
-- DualDDetect (auxiliary + main branch) → DDetect (main only)
-- cv2←cv4, cv3←cv5, dfl←dfl2 (main branch)
+| Model | Backbone Offset | Head Offset | DDetect Offset | Sebep |
+|-------|----------------|-------------|----------------|-------|
+| **M** | +1 | +16 | +16 | gelan-m'de Silence yok |
+| **E** | 0 (1:1) | +7 | +7 | Her ikisinde de Silence var |
 
-**YOLOv9-E:**
-- Her iki modelde de Silence var → backbone 1:1
-- Auxiliary branch 7 katman → head offset +7
-- Aynı cv mapping
+**Mapping Mantığı:**
+- `cv2 ← cv4` (box head, main branch)
+- `cv3 ← cv5` (class head, main branch)
+- `dfl ← dfl2` (distribution focal loss, main branch)
 
 ### Model Mimarileri
 
