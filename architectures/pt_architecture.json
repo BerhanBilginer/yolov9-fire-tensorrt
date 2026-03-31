@@ -1,0 +1,251 @@
+{
+  "model_type": "PyTorch",
+  "source_file": "fire_reparam.pt",
+  "num_classes": 2,
+  "class_names": {
+    "0": "smoke",
+    "1": "fire"
+  },
+  "layers": [
+    {
+      "index": 0,
+      "type": "Conv",
+      "module": "models.common",
+      "num_parameters": 928,
+      "from": -1,
+      "layer_id": 0,
+      "layer_type": "models.common.Conv"
+    },
+    {
+      "index": 1,
+      "type": "Conv",
+      "module": "models.common",
+      "num_parameters": 18560,
+      "from": -1,
+      "layer_id": 1,
+      "layer_type": "models.common.Conv"
+    },
+    {
+      "index": 2,
+      "type": "RepNCSPELAN4",
+      "module": "models.common",
+      "num_parameters": 171648,
+      "from": -1,
+      "layer_id": 2,
+      "layer_type": "models.common.RepNCSPELAN4"
+    },
+    {
+      "index": 3,
+      "type": "AConv",
+      "module": "models.common",
+      "num_parameters": 276960,
+      "from": -1,
+      "layer_id": 3,
+      "layer_type": "models.common.AConv"
+    },
+    {
+      "index": 4,
+      "type": "RepNCSPELAN4",
+      "module": "models.common",
+      "num_parameters": 629520,
+      "from": -1,
+      "layer_id": 4,
+      "layer_type": "models.common.RepNCSPELAN4"
+    },
+    {
+      "index": 5,
+      "type": "AConv",
+      "module": "models.common",
+      "num_parameters": 778320,
+      "from": -1,
+      "layer_id": 5,
+      "layer_type": "models.common.AConv"
+    },
+    {
+      "index": 6,
+      "type": "RepNCSPELAN4",
+      "module": "models.common",
+      "num_parameters": 1414080,
+      "from": -1,
+      "layer_id": 6,
+      "layer_type": "models.common.RepNCSPELAN4"
+    },
+    {
+      "index": 7,
+      "type": "AConv",
+      "module": "models.common",
+      "num_parameters": 1556160,
+      "from": -1,
+      "layer_id": 7,
+      "layer_type": "models.common.AConv"
+    },
+    {
+      "index": 8,
+      "type": "RepNCSPELAN4",
+      "module": "models.common",
+      "num_parameters": 2511840,
+      "from": -1,
+      "layer_id": 8,
+      "layer_type": "models.common.RepNCSPELAN4"
+    },
+    {
+      "index": 9,
+      "type": "SPPELAN",
+      "module": "models.common",
+      "num_parameters": 577440,
+      "from": -1,
+      "layer_id": 9,
+      "layer_type": "models.common.SPPELAN"
+    },
+    {
+      "index": 10,
+      "type": "Upsample",
+      "module": "torch.nn.modules.upsampling",
+      "num_parameters": 0,
+      "from": -1,
+      "layer_id": 10,
+      "layer_type": "torch.nn.modules.upsampling.Upsample"
+    },
+    {
+      "index": 11,
+      "type": "Concat",
+      "module": "models.common",
+      "num_parameters": 0,
+      "from": [
+        -1,
+        6
+      ],
+      "layer_id": 11,
+      "layer_type": "models.common.Concat"
+    },
+    {
+      "index": 12,
+      "type": "RepNCSPELAN4",
+      "module": "models.common",
+      "num_parameters": 1586880,
+      "from": -1,
+      "layer_id": 12,
+      "layer_type": "models.common.RepNCSPELAN4"
+    },
+    {
+      "index": 13,
+      "type": "Upsample",
+      "module": "torch.nn.modules.upsampling",
+      "num_parameters": 0,
+      "from": -1,
+      "layer_id": 13,
+      "layer_type": "torch.nn.modules.upsampling.Upsample"
+    },
+    {
+      "index": 14,
+      "type": "Concat",
+      "module": "models.common",
+      "num_parameters": 0,
+      "from": [
+        -1,
+        4
+      ],
+      "layer_id": 14,
+      "layer_type": "models.common.Concat"
+    },
+    {
+      "index": 15,
+      "type": "RepNCSPELAN4",
+      "module": "models.common",
+      "num_parameters": 715920,
+      "from": -1,
+      "layer_id": 15,
+      "layer_type": "models.common.RepNCSPELAN4"
+    },
+    {
+      "index": 16,
+      "type": "AConv",
+      "module": "models.common",
+      "num_parameters": 397808,
+      "from": -1,
+      "layer_id": 16,
+      "layer_type": "models.common.AConv"
+    },
+    {
+      "index": 17,
+      "type": "Concat",
+      "module": "models.common",
+      "num_parameters": 0,
+      "from": [
+        -1,
+        12
+      ],
+      "layer_id": 17,
+      "layer_type": "models.common.Concat"
+    },
+    {
+      "index": 18,
+      "type": "RepNCSPELAN4",
+      "module": "models.common",
+      "num_parameters": 1480320,
+      "from": -1,
+      "layer_id": 18,
+      "layer_type": "models.common.RepNCSPELAN4"
+    },
+    {
+      "index": 19,
+      "type": "AConv",
+      "module": "models.common",
+      "num_parameters": 778080,
+      "from": -1,
+      "layer_id": 19,
+      "layer_type": "models.common.AConv"
+    },
+    {
+      "index": 20,
+      "type": "Concat",
+      "module": "models.common",
+      "num_parameters": 0,
+      "from": [
+        -1,
+        9
+      ],
+      "layer_id": 20,
+      "layer_type": "models.common.Concat"
+    },
+    {
+      "index": 21,
+      "type": "RepNCSPELAN4",
+      "module": "models.common",
+      "num_parameters": 2627040,
+      "from": -1,
+      "layer_id": 21,
+      "layer_type": "models.common.RepNCSPELAN4"
+    },
+    {
+      "index": 22,
+      "type": "DDetect",
+      "module": "models.yolo",
+      "num_parameters": 4546102,
+      "from": [
+        15,
+        18,
+        21
+      ],
+      "layer_id": 22,
+      "layer_type": "models.yolo.DDetect",
+      "stride": "tensor([ 8., 16., 32.])",
+      "anchors": "tensor([])",
+      "num_layers": 3
+    }
+  ],
+  "total_parameters": 20067606,
+  "state_dict_keys": 907,
+  "sample_state_dict_keys": [
+    "model.0.conv.weight",
+    "model.0.bn.weight",
+    "model.0.bn.bias",
+    "model.0.bn.running_mean",
+    "model.0.bn.running_var",
+    "model.0.bn.num_batches_tracked",
+    "model.1.conv.weight",
+    "model.1.bn.weight",
+    "model.1.bn.bias",
+    "model.1.bn.running_mean"
+  ]
+}
