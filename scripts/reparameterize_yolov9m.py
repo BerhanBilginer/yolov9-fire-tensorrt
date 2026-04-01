@@ -1,15 +1,14 @@
 """
-YOLOv9-M Fire/Smoke Model — Reparameterization Script
-=====================================================
+YOLOv9-M Reparameterization Script
+====================================
 DualDDetect (yolov9-m.yaml) → DDetect (gelan-m.yaml)
 
+Proje kök dizininden çalışır, yolov9/ klasörüne girmeye gerek yok.
+
 Kullanım:
-    Bu scripti yolov9 repo kök dizininde çalıştır:
-    
-    cd /path/to/yolov9
-    python reparameterize_yolov9m_fire.py \
-        --weights ./runs/train/fire/weights/best.pt \
-        --output  ./fire_reparam.pt \
+    python scripts/reparameterize_yolov9m.py \
+        --weights models/fire/pt/fire.pt \
+        --output  models/fire/reparam_pt/fire_reparam.pt \
         --nc 2
 
 Mapping mantığı:
@@ -28,16 +27,24 @@ Mapping mantığı:
 """
 
 import argparse
+import os
 import sys
-import torch
 
-# yolov9 repo'nun path'inde olmalıyız
-try:
-    from models.yolo import Model
-except ImportError:
-    print("HATA: Bu scripti yolov9 repo kök dizininde çalıştırın!")
-    print("  cd /path/to/yolov9 && python reparameterize_yolov9m_fire.py ...")
+# ── yolov9 modüllerini import edebilmek için sys.path ayarla ──
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
+YOLOV9_DIR = os.path.join(PROJECT_ROOT, "yolov9")
+
+if not os.path.isdir(YOLOV9_DIR):
+    print(f"HATA: yolov9 klasörü bulunamadı: {YOLOV9_DIR}")
+    print("  Önce setup.sh çalıştırın.")
     sys.exit(1)
+
+sys.path.insert(0, YOLOV9_DIR)
+os.chdir(YOLOV9_DIR)  # Model yaml dosyaları için CWD gerekli
+
+import torch
+from models.yolo import Model
 
 
 def reparameterize(weights_path: str, output_path: str, nc: int = 2):
@@ -153,6 +160,11 @@ def reparameterize(weights_path: str, output_path: str, nc: int = 2):
         sys.exit(1)
 
     # ── 4. Kaydet ──
+    # output_path'i proje köküne göre çözümle
+    if not os.path.isabs(output_path):
+        output_path = os.path.join(PROJECT_ROOT, output_path)
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+
     print(f"[4/5] Reparameterize model kaydediliyor: {output_path}")
     _ = model.eval()
     m_ckpt = {
@@ -197,35 +209,26 @@ def reparameterize(weights_path: str, output_path: str, nc: int = 2):
     else:
         shape = out.shape
     print(f"    Output shape: {shape}")
-    print(f"    Beklenen: [1, N, {nc + 4}]  (N = anchor sayısı)")
-    print()
-    print("Sonraki adım:")
-    print(f"  python export.py --weights {output_path} --include onnx --img 1280 --simplify")
+    print(f"    Beklenen: [1, {nc + 4}, N]  (N = anchor sayısı)")
 
     return output_path
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="YOLOv9-M → GELAN-M reparameterization (fire/smoke)"
+        description="YOLOv9-M → GELAN-M reparameterization"
     )
     parser.add_argument(
-        "--weights",
-        type=str,
-        required=True,
+        "--weights", type=str, required=True,
         help="Eğitilmiş yolov9-m .pt dosyası (DualDDetect)",
     )
     parser.add_argument(
-        "--output",
-        type=str,
-        default="./fire_reparam.pt",
-        help="Çıktı dosyası (DDetect, varsayılan: ./fire_reparam.pt)",
+        "--output", type=str, required=True,
+        help="Çıktı dosyası (.pt)",
     )
     parser.add_argument(
-        "--nc",
-        type=int,
-        default=2,
-        help="Sınıf sayısı (varsayılan: 2 → smoke, fire)",
+        "--nc", type=int, required=True,
+        help="Sınıf sayısı",
     )
     args = parser.parse_args()
     reparameterize(args.weights, args.output, args.nc)

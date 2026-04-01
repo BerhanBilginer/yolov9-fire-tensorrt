@@ -11,15 +11,15 @@ import numpy as np
 import cv2
 
 # ── Sabitler ──
-IMAGE_PATH = "test/t.jpg"
-PT_WEIGHTS = "fire_reparam.pt"
-ONNX_WEIGHTS = "fire_reparam.onnx"
-TRT_ENGINE = "fire_reparam_fp32.engine"
+IMAGE_PATH = "test/helmet/img10.jpg"
+PT_WEIGHTS = "models/helmet/reparam_pt/helmet_reparam.pt"
+ONNX_WEIGHTS = "models/helmet/onnx/helmet_reparam.onnx"
+TRT_ENGINE = "models/helmet/trt/helmet_reparam_fp32.engine"
 IMG_SIZE = 1280
-CONF_THRES = 0.5
-IOU_THRES = 0.5
-CLASSES = {0: "smoke", 1: "fire"}
-COLORS = {0: (200, 200, 0), 1: (0, 0, 255)}  # BGR: smoke=cyan-ish, fire=red
+CONF_THRES = 0.25
+IOU_THRES = 0.45
+CLASSES = {1: "helmet", 3: "no_helmet"}
+COLORS = {1: (200, 200, 0), 3: (0, 0, 255)}  # BGR: helmet=cyan-ish, no_helmet=red
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 YOLOV9_DIR = os.path.join(BASE_DIR, "yolov9")

@@ -30,11 +30,13 @@ env/
 *.pt
 *.pth
 *.onnx
+*.onnx.data
 *.engine
 *.trt
 *.pb
 *.h5
 *.weights
+models/
 
 # Jupyter Notebook
 .ipynb_checkpoints
