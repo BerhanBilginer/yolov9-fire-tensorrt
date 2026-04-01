@@ -239,7 +239,7 @@ def reparameterize(weights_path: str, output_path: str, nc: int = 4):
         print(f"    ⚠️  Beklenmeyen head tipi: {head_type}")
 
     # Dummy inference
-    dummy = torch.randn(1, 3, 640, 640)
+    dummy = torch.randn(1, 3, 1280, 1280)
     with torch.no_grad():
         out = check_model(dummy)
     if isinstance(out, (tuple, list)):
